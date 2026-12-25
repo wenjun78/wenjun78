@@ -38,6 +38,20 @@ def glyph(kind: str, x: float, y: float, colour: str) -> str:
             f'<g transform="translate({n(x)} {n(y)})" fill="none" stroke="{colour}" stroke-width="4.5" stroke-linecap="round">'
             f'<circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="6" fill="{colour}" stroke="none"/><path d="M52 12L39 26" /></g>'
         )
+    if kind == "cards":  # a referee's two cards
+        return (
+            f'<g transform="translate({n(x)} {n(y)})" fill="{colour}">'
+            f'<rect x="6" y="10" width="30" height="42" rx="6" opacity=".45" transform="rotate(-14 21 31)"/>'
+            f'<rect x="28" y="12" width="30" height="42" rx="6" transform="rotate(9 43 33)"/></g>'
+        )
+    if kind == "hand":  # a hand as a tracker sees it: wrist, knuckles and fingertips, joined
+        fingers = (((15, 45), (6, 33)), ((22, 32), (19, 9)), ((32, 30), (32, 3)), ((42, 32), (46, 10)), ((50, 38), (58, 22)))
+        bones = "".join(f"M31 58L{kx} {ky}L{tx} {ty}" for (kx, ky), (tx, ty) in fingers)
+        joints = "".join(f'<circle cx="{kx}" cy="{ky}" r="3.2"/><circle cx="{tx}" cy="{ty}" r="4.4"/>' for (kx, ky), (tx, ty) in fingers)
+        return (
+            f'<g transform="translate({n(x)} {n(y)})"><path d="{bones}" fill="none" stroke="{colour}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>'
+            f'<g fill="{colour}">{joints}<circle cx="31" cy="58" r="5.4"/></g></g>'
+        )
     # rank: a short list, the first row picked out
     return (
         f'<g transform="translate({n(x)} {n(y)})" stroke="{colour}" stroke-width="7" stroke-linecap="round">'
@@ -51,6 +65,7 @@ def card(item: dict, theme: str) -> str:
     inner = CARD_W - PAD * 2
     lines = body.wrap(item["result"], 27, inner)
     assert len(lines) <= 3, f"{item['name']}: the result runs to {len(lines)} lines"
+    assert display.width(item["name"], 46) <= inner - 84, f"{item['name']}: the name runs into the mark beside it"
     assert body.width(item["question"], 28) <= inner - 80, f"{item['name']}: the question is too long for one line"
     assert strong.width(item["stack"], 24) <= inner, f"{item['name']}: the stack line is too long"
     parts = [
